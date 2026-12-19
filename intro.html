@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><title>ISS天宮trackerの紹介</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="日本どこからでも観測可能！ISSと天宮が見える時刻がわかる無料アプリ「ISS天宮tracker」の紹介と入れ方。">
+<meta property="og:title" content="ISS天宮tracker｜日本どこからでも観測可能！"><meta property="og:description" content="ISSと天宮が見える時刻がわかる無料アプリ。47都道府県に対応。"><meta property="og:image" content="https://xenocene.github.io/ISS-tracker/icon-512.png">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png"><meta name="apple-mobile-web-app-title" content="ISS天宮tracker"><meta name="theme-color" content="#020a1e">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap">
+<style>
+html{scroll-behavior:smooth}
+:root{color-scheme:dark;--bg:#06173a;--deep:#020a1e;--line:#24437c;--ink:#f4f8ff;--soft:#a9c0e6;--hot:#8fd0ff;--iss:#a5ecff;--css:#ff9b7d}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Zen Kaku Gothic New","Hiragino Sans","Noto Sans JP",sans-serif;overflow-x:clip}
+.w{max-width:640px;margin:auto;padding-inline:max(16px,4vw)}
+a,button{font:inherit;color:inherit}:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.b{display:flex;align-items:center;justify-content:center;width:100%;min-height:52px;border:0;border-radius:14px;padding:8px 16px;font-weight:700;text-decoration:none;cursor:pointer;background:var(--hot);color:#04122e}
+.b.s{background:none;border:1px solid var(--soft);color:var(--ink)}
+[hidden]{display:none!important}
+header{background:var(--deep);text-align:center;padding-bottom:30px}
+header>img{display:block;width:100%;max-width:640px;aspect-ratio:1;max-height:56vh;object-fit:cover;object-position:50% 46%;margin:auto;-webkit-mask:linear-gradient(#000 78%,#0000);mask:linear-gradient(#000 78%,#0000)}
+.nm{font-weight:700;font-size:19px;color:var(--hot)}h1{font-size:clamp(34px,10.4vw,56px);line-height:1.15;margin:4px 0 12px}
+header p{margin:0 auto;max-width:27em}header .b{max-width:420px;margin:18px auto 0}header .b.s{margin-top:10px}header .sm{font-size:15px;color:var(--soft);margin-top:12px}
+.feat{padding-block:32px 6px}.feat h2,#in>h2,.know>h2{display:block;font-size:26px;margin:0 0 8px}.feat h2::before,#in>h2::before,.know h2::before{content:none}.feat ul{padding:0;margin:14px 0 0;list-style:none}.feat li{border-top:1px solid var(--line);padding:11px 0}.feat li b{color:var(--hot)}
+.iss{--c:var(--iss)}.css{--c:var(--css)}
+.know h3{font-size:21px;line-height:1.35;margin:28px 0 6px}.know h3.iss,.know h3.css{color:var(--c)}.know p{margin:0 0 12px}
+#scale{display:block;width:100%;background:var(--bg);border-radius:16px;margin:14px 0}#scale text{font-size:15px;fill:#f3f7f4}
+#cmp{width:100%;border-collapse:collapse;font-size:16px}#cmp th,#cmp td{padding:10px 4px;border-top:1px solid var(--line);text-align:left;vertical-align:top}#cmp thead th,#cmp thead td{border:0;font-size:18px;color:var(--c)}#cmp tbody th{font-weight:400;color:var(--soft);width:27%}#cmp td{font-weight:700;width:36%}
+#inapp{background:var(--hot);color:#04122e;border-radius:14px;padding:14px 16px;margin:20px 0 0}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--deep);border-radius:16px;padding:6px;margin:24px 0 4px}
+.tabs button{min-height:46px;border:0;border-radius:11px;background:none;cursor:pointer}.tabs button[aria-selected=true]{background:var(--ink);color:var(--deep);font-weight:700}
+ol{list-style:none;padding:0;margin:0;counter-reset:n}
+li.st{counter-increment:n;padding:26px 0;border-bottom:1px solid var(--line)}li.st:last-child{border:0}
+h2{font-size:21px;line-height:1.35;margin:0 0 6px;display:grid;grid-template-columns:36px 1fr;gap:12px;align-items:center}
+h2::before{content:counter(n);width:36px;height:36px;border-radius:50%;background:var(--hot);color:#04122e;display:grid;place-items:center}
+li.st p{margin:0 0 14px}small{color:var(--soft);font-size:15px}
+.copy{display:grid;gap:10px}.url{background:var(--deep);border:1px solid var(--line);border-radius:12px;padding:12px 14px;overflow-wrap:anywhere;white-space:pre-wrap;user-select:all;-webkit-user-select:all}
+.pic{background:#e9eeec;color:#10242b;border-radius:18px;padding:16px;font-weight:500}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px;background:#fff;border-radius:12px;padding:12px 14px}
+.row+.row{margin-top:8px}.row.hit{outline:3px solid #e0532c;font-weight:700}.row.dim{opacity:.45}
+.row svg{width:26px;height:26px;flex:none}
+.sw{width:52px;height:31px;border-radius:16px;background:#34c759;position:relative;flex:none}.sw::after{content:"";position:absolute;width:27px;height:27px;border-radius:50%;background:#fff;right:2px;top:2px}
+.sharebtn{display:flex;align-items:center;justify-content:center;gap:16px}.sharebtn span{width:60px;height:60px;border-radius:50%;background:#fff;display:grid;place-items:center;outline:3px solid #e0532c}.sharebtn svg{width:32px;height:32px}
+.band{background:var(--deep);padding-block:30px 34px;margin-top:14px}.band h2,.faq h2{display:block;margin-bottom:12px}.band h2::before,.faq h2::before{content:none}
+.faq{padding-block:30px 48px}.faq details{border-top:1px solid var(--line)}summary{cursor:pointer;padding:14px 0;font-weight:700}.faq details p{margin:0 0 16px}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--deep);font-weight:700;border-radius:24px;padding:10px 22px;white-space:nowrap}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body>
+<header><img src="icon-512.png" alt="地球の上を飛ぶ宇宙ステーションの絵"><div class="w"><p class="nm">ISS天宮tracker</p><h1>日本どこからでも<br>観測可能！</h1>
+<p>ISSと天宮、2つの宇宙ステーションが見える時刻と方角がわかるアプリです。望遠鏡はいりません。晴れた日の夕方か明け方に、空を見上げるだけ。</p>
+<a class="b" href="#in">アプリを入れる</a><a class="b s" href="./">そのまま使ってみる</a><p class="sm">無料、会員登録なし</p></div></header>
+<section class="w feat"><h2>47都道府県、52地点に対応</h2><p>県庁所在地を選ぶだけで、3週間先までの予報が出ます。北海道は4地域、沖縄は本島と宮古島、東京は小笠原諸島も選べます。</p>
+<ul><li><b>次に見える時刻</b>と、残り時間がすぐわかる</li><li><b>空のどこを通るか</b>を図で確認できる</li><li><b>見やすい回だけ</b>に絞り込める</li><li>一度開けば、<b>圏外でも使える</b></li></ul></section>
+<main class="w" id="in"><h2 style="margin-top:34px">アプリの入れ方</h2>
+<div id="inapp" hidden><b>このままでは入れられません。</b><br>LINEやInstagramなどの中で開いているようです。下の「アプリの入れ方」の1番で<b>アドレスをコピー</b>して、<span class="br">Safari</span>に貼って開いてください。</div>
+<div class="tabs" role="tablist" aria-label="スマホの種類"><button id="ti" role="tab" aria-controls="ios">iPhone</button><button id="ta" role="tab" aria-controls="android">Android</button></div>
+<ol id="ios" role="tabpanel" aria-labelledby="ti">
+<li class="st"><h2>アプリのページをSafariで開く</h2><p>アドレスをコピーして、Safariのアドレス欄に貼ります。もうSafariで見ている人は「開く」を押すだけで大丈夫です。</p>
+<div class="copy"><div class="url" data-u></div><button class="b" data-copy="url">アドレスをコピー</button><a class="b s" href="./">開く</a></div></li>
+<li class="st"><h2>共有ボタンを押す</h2><p>四角から矢印が上に出ているマークです。見つからないときは、画面の下か上にある「…」の中を見てください。</p>
+<div class="pic sharebtn"><span><svg viewBox="0 0 32 32" fill="none" stroke="#0a7aff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M11 12H7v16h18V12h-4M16 20V3M10.500 8.500 16 3l5.500 5.500"/></svg></span>このマーク</div></li>
+<li class="st"><h2>「ホーム画面に追加」を押す</h2><p>一覧を下に動かすと出てきます。なければ「表示を増やす」を押してください。</p>
+<div class="pic"><div class="row dim">コピー</div><div class="row hit">ホーム画面に追加<svg viewBox="0 0 26 26" fill="none" stroke="#10242b" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="20" height="20" rx="5"/><path d="M13 8v10M8 13h10"/></svg></div></div></li>
+<li class="st"><h2>オンにして「追加」を押す</h2><p>「Webアプリとして開く」が出たら、緑色のオンにします。出ないときは、そのまま「追加」で大丈夫です。</p>
+<div class="pic"><div class="row hit">Webアプリとして開く<i class="sw"></i></div></div></li>
+</ol>
+<ol id="android" role="tabpanel" aria-labelledby="ta" hidden>
+<li class="st"><h2>アプリのページをChromeで開く</h2><p>アドレスをコピーして、Chromeのアドレス欄に貼ります。もうChromeで見ている人は「開く」を押すだけで大丈夫です。</p>
+<div class="copy"><button id="go" class="b" hidden>このボタンですぐ入れる</button><div class="url" data-u></div><button class="b" data-copy="url">アドレスをコピー</button><a class="b s" href="./">開く</a></div></li>
+<li class="st"><h2>右上の「︙」を押す</h2><p>点が縦に3つ並んだマークです。</p>
+<div class="pic sharebtn"><span><svg viewBox="0 0 32 32" fill="#10242b"><circle cx="16" cy="7" r="2.800"/><circle cx="16" cy="16" r="2.800"/><circle cx="16" cy="25" r="2.800"/></svg></span>このマーク</div></li>
+<li class="st"><h2>「ホーム画面に追加」を押す</h2><p>スマホによっては「アプリをインストール」と書かれています。</p>
+<div class="pic"><div class="row dim">履歴</div><div class="row hit">ホーム画面に追加</div></div></li>
+<li class="st"><h2>「インストール」を押す</h2><p>「追加」と書かれていることもあります。ホーム画面かアプリ一覧にアイコンが出たら完成です。</p></li>
+</ol>
+</main>
+<section class="band"><div class="w know"><h2>ISSと天宮とは</h2>
+<p>どちらも、地球のまわりを回りながら宇宙飛行士が暮らしている「宇宙ステーション」です。約90分で地球を1周しています。</p>
+<svg id="scale" viewBox="0 0 400 290" role="img" aria-label="大きさの比較。ISSは端から端まで約109メートル、天宮は約55メートル">
+<g fill="#e7ece9"><rect x="50" y="92" width="300" height="5"/><rect x="194" y="52" width="13" height="92" rx="5"/><rect x="172" y="68" width="57" height="11" rx="5"/><rect x="180" y="114" width="40" height="11" rx="5"/></g>
+<g id="pa" fill="#a5ecff" stroke="#0a2a66" stroke-width="1.500"></g>
+<path d="M50 162v8H350v-8" fill="none" stroke="#a9c4c6" stroke-width="1.500"/><text x="200" y="188" text-anchor="middle"><tspan font-weight="700">ISS</tspan>　約109m</text>
+<g fill="#e7ece9"><rect x="194" y="211" width="13" height="34" rx="5"/><rect x="158" y="218" width="84" height="11" rx="5"/></g>
+<g fill="#ff9b7d" stroke="#5c2a1c" stroke-width="1.500"><rect x="125" y="207" width="28" height="13"/><rect x="125" y="227" width="28" height="13"/><rect x="247" y="207" width="28" height="13"/><rect x="247" y="227" width="28" height="13"/></g>
+<path d="M125 252v6H275v-6" fill="none" stroke="#a9c4c6" stroke-width="1.500"/><text x="200" y="276" text-anchor="middle"><tspan font-weight="700">天宮</tspan>　約55m</text></svg>
+<table id="cmp"><thead><tr><td></td><th class="iss" scope="col">ISS</th><th class="css" scope="col">天宮</th></tr></thead><tbody>
+<tr><th scope="row">運用</th><td>日米欧加露など15か国</td><td>中国</td></tr>
+<tr><th scope="row">重さ</th><td>約420トン</td><td>約90トン</td></tr>
+<tr><th scope="row">高さ</th><td>約400km</td><td>約390km</td></tr>
+<tr><th scope="row">ふだんの人数</th><td>7人</td><td>3人</td></tr>
+<tr><th scope="row">建設開始</th><td>1998年</td><td>2021年</td></tr>
+<tr><th scope="row">軌道の傾き</th><td>約51.6°</td><td>約41.5°</td></tr></tbody></table>
+<h3 class="iss">ISS（国際宇宙ステーション）</h3>
+<p>アメリカ、ロシア、日本、ヨーロッパ、カナダが協力して運用しています。2000年11月から、途切れることなく人が滞在しています。日本の実験棟「きぼう」もつながっていて、重力の影響がほとんど現れない環境で実験をしています。</p>
+<h3 class="css">天宮（てんきゅう）</h3>
+<p>中国の宇宙ステーションで、中国語では「ティエンゴン」と読みます。2021年に中心となる「天和」が打ち上げられ、2022年に実験棟の「問天」と「夢天」がつながって、T字の形になりました。これから部屋を増やす計画もあります。</p>
+<h3>なぜ星のように光るのか</h3>
+<p>自分で光っているのではなく、太陽の光を反射しています。地上が暗くなっていて、高さ約400kmにはまだ太陽の光が届いている、日の入り後や日の出前によく見えます。</p>
+<h3>なぜ途中で消えるのか</h3>
+<p>地球の影に入り、太陽の光が当たらなくなるからです。明け方は逆に、影から出た瞬間に空の途中から現れます。</p>
+<h3>なぜ落ちてこないのか</h3>
+<p>地球の重力に引かれて、いつも落ち続けています。ただ、秒速約7.7kmで横に進んでいるので、落ちる分だけ地面も丸く遠ざかり、ぶつからずに回り続けます。重力が円運動の向心力になっている、ということです。</p>
+<h3>場所で見え方が変わるのはなぜか</h3>
+<p>軌道の傾きが、真上を通れる緯度の限界になります。ISSは北緯51.6°まで、天宮は北緯41.5°までです。そのため、北海道のほとんどの場所では、天宮は真上を通らず、南寄りの空を通ります。</p>
+<h3>飛行機との見分け方</h3>
+<p>宇宙ステーションは点滅せず、音もなく、なめらかに動きます。赤や緑の光が点滅していたら飛行機です。</p>
+<p><small>図は大きさの比率を合わせた簡略図です。数値はおよその値で、人数は交代の時期に増えます。参考：NASA、文部科学省、The Planetary Society、China Daily（2026年12月に確認）</small></p>
+</div></section>
+<section class="faq w"><h2>困ったとき</h2>
+<details><summary>App Storeで見つからない</summary><p>App StoreやGoogle Playにはありません。このページの手順で、ブラウザから直接入れます。</p></details>
+<details><summary>「ホーム画面に追加」が出てこない</summary><p>LINEやInstagram、Discordの中で開いていると出ないことがあります。アドレスをコピーして、iPhoneならSafari、AndroidならChromeに貼って開き直してください。</p></details>
+<details><summary>どこの時刻が見られる？</summary><p>47都道府県の県庁所在地です。北海道は札幌・函館・旭川・釧路の4つ、沖縄は沖縄本島と宮古島、東京は小笠原諸島（父島）も選べます。アプリの上の「変更」から選んでください。</p></details>
+<details><summary>天気はわかる？</summary><p>わかりません。晴れていれば、望遠鏡なしで見えます。曇りや雨の日は見えません。</p></details>
+<details><summary>消したいとき</summary><p>ふつうのアプリと同じように、アイコンを長押しして削除できます。</p></details>
+</section>
+<div id="toast" role="status" hidden></div>
+<script>{
+const $=i=>document.getElementById(i),URL_='https://xenocene.github.io/ISS-tracker/',ua=navigator.userAgent;
+const T={url:URL_,_:0};
+document.querySelectorAll('[data-u]').forEach(e=>e.textContent=T.url);$('pa').innerHTML=[50,84,294,328].flatMap(x=>[38,100].map(y=>`<rect x="${x}" y="${y}" width="22" height="50"/><path d="M${x+11} ${y}v50"/>`)).join('');
+const tab=a=>{$('ios').hidden=a;$('android').hidden=!a;$('ti').setAttribute('aria-selected',!a);$('ta').setAttribute('aria-selected',a)};
+$('ti').onclick=()=>tab(false);$('ta').onclick=()=>tab(true);const and=/Android/i.test(ua);tab(and);
+if(/Line\/|Instagram|FBAN|FBAV|Discord|Twitter/i.test(ua)){$('inapp').hidden=false;document.querySelector('.br').textContent=and?'Chrome':'Safari'}
+let tm;const toast=t=>{$('toast').textContent=t;$('toast').hidden=false;clearTimeout(tm);tm=setTimeout(()=>$('toast').hidden=true,2200)};
+const old=t=>{const a=document.createElement('textarea');a.value=t;a.readOnly=true;a.style.cssText='position:fixed;top:0;opacity:0;font-size:16px';document.body.append(a);a.select();a.setSelectionRange(0,t.length);let ok=false;try{ok=document.execCommand('copy')}catch{}a.remove();return ok};
+document.querySelectorAll('[data-copy]').forEach(b=>{const label=b.textContent;b.onclick=async()=>{const t=T[b.dataset.copy];let ok=false;try{await navigator.clipboard.writeText(t);ok=true}catch{ok=old(t)}
+  toast(ok?'コピーしました':'文字を長押ししてコピーしてください');if(ok){b.textContent='コピーしました';setTimeout(()=>b.textContent=label,2200)}}});
+let ev;addEventListener('beforeinstallprompt',e=>{e.preventDefault();ev=e;$('go').hidden=false});$('go').onclick=async()=>{if(!ev)return;ev.prompt();await ev.userChoice;ev=null;$('go').hidden=true};addEventListener('appinstalled',()=>toast('入りました'));
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+}</script></body></html>
