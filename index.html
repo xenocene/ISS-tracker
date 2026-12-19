@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><title>ISS天宮tracker</title>
+<meta name="description" content="全国52地点から、ISSと天宮が肉眼で見える時刻がわかるアプリ。">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="apple-mobile-web-app-title" content="ISS天宮tracker"><meta name="theme-color" content="#081d24">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap">
+<style>
+:root,:root[data-theme]{color-scheme:dark;--bg:#0d2a33;--deep:#081d24;--line:#27505b;--ink:#f3f7f4;--soft:#a9c4c6;--iss:#a5ecff;--css:#ff9b7d}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Zen Kaku Gothic New","Hiragino Sans","Noto Sans JP",sans-serif;font-variant-numeric:tabular-nums;overflow-x:clip}
+.w{max-width:920px;margin:auto;padding-inline:max(16px,4vw)}
+button,textarea{font:inherit;color:inherit}
+button{min-height:44px;border:1px solid var(--line);background:none;border-radius:22px;padding:6px clamp(11px,3vw,18px);cursor:pointer}
+:focus-visible{outline:3px solid #fff;outline-offset:2px}
+a{color:var(--iss)}
+.iss{--c:var(--iss)}.css{--c:var(--css)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+header{background:var(--deep);padding-top:20px}
+h1{font-size:17px;font-weight:500;margin:0;color:var(--soft)}
+#when{font-size:clamp(32px,8.6vw,50px);line-height:1.1;font-weight:700;margin:8px 0 4px}
+#when span{color:var(--c)}
+#sub{margin:0 0 14px;min-height:1.55em}
+#sky{display:block;width:100%;height:clamp(290px,62vw,430px)}
+#sky text{font-size:13px;fill:#fff}
+#facts{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr) minmax(0,1fr) minmax(0,.8fr);gap:8px;margin:0;padding-block:14px}
+#facts dt{font-size:13px;color:var(--soft)}#facts dd{margin:0;font-size:clamp(15px,4.3vw,24px);font-weight:700;line-height:1.25}
+#top{display:flex;justify-content:space-between;align-items:center;gap:12px}#top h1{color:var(--ink);font-size:20px;font-weight:700}#about{flex:none;font-size:15px;color:var(--iss);border-color:var(--iss)}
+#place{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:50px;margin:12px 0 14px;border-radius:14px;background:#12343f;font-weight:700;font-size:18px;text-align:left}
+#place small{flex:none;font-size:14px;font-weight:500;background:var(--ink);color:var(--deep);border-radius:14px;padding:3px 12px}
+dialog{width:100%;max-width:720px;height:100%;max-height:100%;margin:0 auto;border:0;padding:0;background:var(--bg);color:var(--ink);overscroll-behavior:contain}
+dialog::backdrop{background:#04111699}
+.dh{position:sticky;top:0;background:var(--deep);display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px max(16px,4vw)}
+.dh h2{font-size:20px;margin:0}#areas{padding:4px max(16px,4vw) 40px}
+#areas h3{font-size:15px;color:var(--soft);font-weight:500;margin:20px 0 8px}
+#areas div{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+#areas button{border-radius:12px;text-align:left;line-height:1.3;padding:8px 12px;font-weight:700}#areas button small{display:block;font-weight:400;font-size:13px;color:var(--soft)}
+#areas button[aria-pressed=true]{background:var(--ink);color:var(--deep)}#areas button[aria-pressed=true] small{color:var(--deep)}
+</style>
+<header><div class="w"><div id="top"><h1>ISS天宮tracker</h1><button id="about" aria-haspopup="dialog">ISSと天宮とは</button></div><button id="place" aria-haspopup="dialog"><span id="pn"></span><small>変更</small></button>
+<div id="when" role="heading" aria-level="2">計算しています</div><p id="sub"></p></div>
+<svg id="sky" role="img" aria-label="選んだ回の通り道"></svg>
+<dl id="facts" class="w"></dl></header>
+<style>
+#bar{display:flex;flex-wrap:wrap;gap:6px;padding-block:18px 6px}
+#bar button[aria-pressed=true]{background:var(--ink);color:var(--deep);border-color:var(--ink);font-weight:700}
+#warn{background:var(--css);color:#2a0f07;border-radius:10px;padding:10px 14px;margin:14px 0 0;font-weight:500}
+#list h3{font-size:16px;margin:22px 0 4px}#list h3 small{font-size:13px;font-weight:400;color:var(--soft)}
+.p{display:grid;grid-template-columns:3.2em minmax(0,1fr) auto;gap:2px 12px;align-items:center;width:100%;text-align:left;border:0;border-top:1px solid var(--line);border-radius:0;padding:10px 8px}
+.p[aria-current=true]{background:#174350}
+.p b{color:var(--c)}.p strong{font-size:20px;line-height:1.3;display:block}.p small{font-size:14px;color:var(--soft)}
+.p em{font-style:normal;text-align:right;font-size:14px}.p em i{display:block;font-style:normal;font-weight:700;font-size:16px}
+.p.top em i{color:var(--c)}
+footer{padding-block:26px 48px;font-size:15px}
+footer p{max-width:44em}summary{cursor:pointer;padding:10px 0;font-weight:700}
+textarea{width:100%;height:150px;font:16px/1.4 ui-monospace,monospace;background:var(--deep);border:1px solid var(--line);border-radius:10px;padding:10px}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+</style>
+<main class="w"><p id="warn" hidden></p>
+<div id="bar"><button id="fa" data-f="all">すべて</button><button id="fi" data-f="iss">ISS</button><button id="fc" data-f="css">天宮</button><button id="hi">見やすい回だけ</button></div>
+<div id="list"></div></main>
+<footer class="w">
+<p>時刻は、選んだ地域の代表地点（県庁所在地など）で計算しています。同じ県の中でも、離れた場所では少しずれます。</p>
+<p>「とても見やすい」は高さ40°以上で−1.5等より明るい回、「見やすい」は高さ25°以上の回です。明るさ(等級)は目安で、数字が小さいほど明るく見えます。時刻は日本時間です。</p>
+<details id="upd"><summary>軌道データを更新する</summary>
+<p id="age"></p>
+<p id="auto" role="status"></p><div class="acts"><button id="now">いますぐ自動更新</button></div><p>自動更新がうまくいかないときは手動でも更新できます。次の2つのページを開き、出てきた3行をそれぞれコピーして下に貼ってください。片方だけでも更新できます。</p>
+<p><a href="https://celestrak.org/NORAD/elements/gp.php?CATNR=25544&FORMAT=TLE" target="_blank" rel="noopener">ISSのデータ</a>　<a href="https://celestrak.org/NORAD/elements/gp.php?CATNR=48274&FORMAT=TLE" target="_blank" rel="noopener">天宮のデータ</a></p>
+<label for="tle">軌道データ(TLE)</label><textarea id="tle" spellcheck="false" autocapitalize="off"></textarea>
+<div class="acts"><button id="save">この内容で更新</button><button id="reset">最初のデータに戻す</button></div><p id="msg" role="status"></p></details>
+</footer>
+<style>
+#info{font-size:17px}#info article{padding:6px max(16px,4vw) 48px;max-width:680px;margin:auto}#info h3{font-size:21px;line-height:1.35;margin:30px 0 6px}#info h3.iss,#info h3.css{color:var(--c)}#info p{margin:0 0 12px}
+#scale{display:block;width:100%;background:var(--deep);border-radius:16px;margin:14px 0}#scale text{font-size:15px;fill:#f3f7f4}
+#cmp{width:100%;border-collapse:collapse;font-size:16px}#cmp th,#cmp td{padding:10px 4px;border-top:1px solid var(--line);text-align:left;vertical-align:top}#cmp thead th{border:0;font-size:18px;color:var(--c)}#cmp tbody th{font-weight:400;color:var(--soft);width:27%}#cmp td{font-weight:700;width:36%}
+#info small{color:var(--soft);font-size:14px}
+</style>
+<dialog id="info" aria-labelledby="it"><div class="dh"><h2 id="it">ISSと天宮とは</h2><button id="ix">閉じる</button></div><article>
+<p>どちらも、地球のまわりを回りながら宇宙飛行士が暮らしている「宇宙ステーション」です。約90分で地球を1周しています。</p>
+<svg id="scale" viewBox="0 0 400 290" role="img" aria-label="大きさの比較。ISSは端から端まで約109メートル、天宮は約55メートル">
+<g fill="#e7ece9"><rect x="50" y="92" width="300" height="5"/><rect x="194" y="52" width="13" height="92" rx="5"/><rect x="172" y="68" width="57" height="11" rx="5"/><rect x="180" y="114" width="40" height="11" rx="5"/></g>
+<g id="pa" fill="#a5ecff" stroke="#12495a" stroke-width="1.500"></g>
+<path d="M50 162v8H350v-8" fill="none" stroke="#a9c4c6" stroke-width="1.500"/><text x="200" y="188" text-anchor="middle"><tspan font-weight="700">ISS</tspan>　約109m</text>
+<g fill="#e7ece9"><rect x="194" y="211" width="13" height="34" rx="5"/><rect x="158" y="218" width="84" height="11" rx="5"/></g>
+<g fill="#ff9b7d" stroke="#5c2a1c" stroke-width="1.500"><rect x="125" y="207" width="28" height="13"/><rect x="125" y="227" width="28" height="13"/><rect x="247" y="207" width="28" height="13"/><rect x="247" y="227" width="28" height="13"/></g>
+<path d="M125 252v6H275v-6" fill="none" stroke="#a9c4c6" stroke-width="1.500"/><text x="200" y="276" text-anchor="middle"><tspan font-weight="700">天宮</tspan>　約55m</text></svg>
+<table id="cmp"><thead><tr><td></td><th class="iss" scope="col">ISS</th><th class="css" scope="col">天宮</th></tr></thead><tbody>
+<tr><th scope="row">運用</th><td>日米欧加露など15か国</td><td>中国</td></tr>
+<tr><th scope="row">重さ</th><td>約420トン</td><td>約90トン</td></tr>
+<tr><th scope="row">高さ</th><td>約400km</td><td>約390km</td></tr>
+<tr><th scope="row">ふだんの人数</th><td>7人</td><td>3人</td></tr>
+<tr><th scope="row">建設開始</th><td>1998年</td><td>2021年</td></tr>
+<tr><th scope="row">軌道の傾き</th><td>約51.6°</td><td>約41.5°</td></tr></tbody></table>
+<h3 class="iss">ISS（国際宇宙ステーション）</h3>
+<p>アメリカ、ロシア、日本、ヨーロッパ、カナダが協力して運用しています。2000年11月から、途切れることなく人が滞在しています。日本の実験棟「きぼう」もつながっていて、重力の影響がほとんど現れない環境で実験をしています。</p>
+<h3 class="css">天宮（てんきゅう）</h3>
+<p>中国の宇宙ステーションで、中国語では「ティエンゴン」と読みます。2021年に中心となる「天和」が打ち上げられ、2022年に実験棟の「問天」と「夢天」がつながって、T字の形になりました。これから部屋を増やす計画もあります。</p>
+<h3>なぜ星のように光るのか</h3>
+<p>自分で光っているのではなく、太陽の光を反射しています。地上が暗くなっていて、高さ約400kmにはまだ太陽の光が届いている、日の入り後や日の出前によく見えます。</p>
+<h3>なぜ途中で消えるのか</h3>
+<p>地球の影に入り、太陽の光が当たらなくなるからです。明け方は逆に、影から出た瞬間に空の途中から現れます。</p>
+<h3>なぜ落ちてこないのか</h3>
+<p>地球の重力に引かれて、いつも落ち続けています。ただ、秒速約7.7kmで横に進んでいるので、落ちる分だけ地面も丸く遠ざかり、ぶつからずに回り続けます。重力が円運動の向心力になっている、ということです。</p>
+<h3>場所で見え方が変わるのはなぜか</h3>
+<p>軌道の傾きが、真上を通れる緯度の限界になります。ISSは北緯51.6°まで、天宮は北緯41.5°までです。そのため、北海道のほとんどの場所では、天宮は真上を通らず、南寄りの空を通ります。</p>
+<h3>飛行機との見分け方</h3>
+<p>宇宙ステーションは点滅せず、音もなく、なめらかに動きます。赤や緑の光が点滅していたら飛行機です。</p>
+<p><small>図は大きさの比率を合わせた簡略図です。数値はおよその値で、人数は交代の時期に増えます。参考：NASA、文部科学省、The Planetary Society、China Daily（2026年12月に確認）</small></p>
+</article></dialog>
+<dialog id="dlg" aria-labelledby="dt"><div class="dh"><h2 id="dt">見る場所を選ぶ</h2><button id="dx">閉じる</button></div><div id="areas"></div></dialog>
+<script>{
+/*ENGINE*/
+const R=Math.PI/180,TP=2*Math.PI,DAY=864e5,{sin,cos,sqrt,abs,atan2,asin,acos,log10}=Math;
+const BASE=`1 25544U 98067A   26352.80371411  .00003464  00000+0  68857-4 0  9997
+2 25544  51.6317 106.3619 0006934 142.9268 217.2201 15.49917851600376
+1 48274U 21035A   26353.13370242  .00009251  00000+0  11807-3 0  9993
+2 48274  41.4699 278.0129 0005366  72.5149 287.6275 15.59327362322059`;
+const chk=l=>{let s=0;for(const c of l.slice(0,-1))s+=c==='-'?1:+c||0;return s%10===+l.at(-1)};
+function parse(txt){const o={},L=txt.split(/\r?\n/).map(s=>s.trim());
+  L.forEach((a,i)=>{const b=L[i+1]||'';if(!/^1 (25544|48274)/.test(a)||b.slice(0,7)!=='2 '+a.slice(2,7)||!chk(a)||!chk(b))return;
+    const p=a.split(/\s+/),q=b.split(/\s+/),m=p[6].match(/^([+-]?)(\d+)([+-]\d)$/);if(!m||q.length<8)return;
+    const y=+p[3].slice(0,2),d=+p[3].slice(2);
+    o[a.slice(2,7)==='25544'?'iss':'css']={raw:a+'\n'+b,ep:Date.UTC(2000+y,0,1)+(d-1)*DAY,bs:(m[1]==='-'?-1:1)*+('.'+m[2])*10**+m[3],
+      i:q[2]*R,O:q[3]*R,e:+('.'+q[4]),w:q[5]*R,M:q[6]*R,n:+q[7].slice(0,11)*TP/1440}});return o}
+// SGP4(近地球)
+const RE=6378.135,XK=60/sqrt(RE**3/398600.8),J2=.001082616,J3=-.00000253881,J4=-.00000165597,J32=J3/J2;
+function sgp4(s){const{e,i,bs,M:mo,w:wo,O}=s,c=cos(i),si=sin(i),c2=c*c,c4=c2*c2,om=1-e*e,rt=sqrt(om),k41=3*c2-1,k42=1-5*c2;
+  const ak=(XK/s.n)**(2/3),d1=.75*J2*k41/(rt*om);let dl=d1/ak**2;const ad=ak*(1-dl*dl-dl*(1/3+134*dl*dl/81));dl=d1/ad**2;
+  const n=s.n/(1+dl),a=(XK/n)**(2/3),po=a*om,sf=78/RE+1,qz=(42/RE)**4,pi2=1/po**2,ts=1/(a-sf),et=a*e*ts,e2=et*et,ee=e*et,ps=abs(1-e2),co=qz*ts**4,co1=co/ps**3.5,x1=1-c2;
+  const cc2=co1*n*(a*(1+1.5*e2+ee*(4+e2))+.375*J2*ts/ps*k41*(8+3*e2*(8+e2))),c1=bs*cc2,cc3=e>1e-4?-2*co*ts*J32*n*si/e:0;
+  const cc4=2*n*co1*a*om*(et*(2+.5*e2)+e*(.5+2*e2)-J2*ts/(a*ps)*(-3*k41*(1-2*ee+e2*(1.5-.5*ee))+.75*x1*(2*e2-ee*(1+e2))*cos(2*wo))),cc5=2*co1*a*om*(1+2.75*(e2+ee)+ee*e2);
+  const t1=1.5*J2*pi2*n,t2=.5*t1*J2*pi2,t3=-.46875*J4*pi2*pi2*n,md=n+.5*t1*rt*k41+.0625*t2*rt*(13-78*c2+137*c4),wd=-.5*t1*k42+.0625*t2*(7-114*c2+395*c4)+t3*(3-36*c2+49*c4),xh=-t1*c,od=xh+(.5*t2*(4-19*c2)+2*t3*(3-7*c2))*c;
+  const og=bs*cc3*cos(wo),xm=e>1e-4?-2/3*co*bs/ee:0,nc=3.5*om*xh*c1,xl0=-.25*J32*si*(3+5*c)/(1+c),ay=-.5*J32*si,dm=(1+et*cos(mo))**3,x7=7*c2-1,D2=4*a*ts*c1*c1,tt=D2*ts*c1/3,D3=(17*a+sf)*tt,D4=.5*tt*a*ts*(221*a+31*sf)*c1;
+  const k3=D2+2*c1*c1,k4=.25*(3*D3+c1*(12*D2+10*c1*c1)),k5=.2*(3*D4+12*c1*D3+6*D2*D2+15*c1*c1*(2*D2+c1*c1));
+  return ms=>{const t=(ms-s.ep)/6e4,x=mo+md*t,node=O+od*t+nc*t*t,tp=og*t+xm*((1+et*cos(x))**3-dm),mm=x+tp,wm=wo+wd*t-tp;
+    const ta=1-c1*t-D2*t**2-D3*t**3-D4*t**4,te=bs*cc4*t+bs*cc5*(sin(mm)-sin(mo)),tl=1.5*c1*t*t+k3*t**3+t**4*(k4+t*k5),am=a*ta*ta,em=Math.max(1e-6,e-te);
+    const ax=em*cos(wm),q=1/(am*(1-em*em)),an=em*sin(wm)+q*ay,u=(mm+n*tl+wm+q*xl0*ax)%TP;let E=u;
+    for(let j=0;j<8;j++){const dE=(u-an*cos(E)+ax*sin(E)-E)/(1-cos(E)*ax-sin(E)*an);E+=dE;if(abs(dE)<1e-11)break}
+    const S=sin(E),C=cos(E),ec=ax*C+an*S,es=ax*S-an*C,l2=ax*ax+an*an,pl=am*(1-l2),rl=am*(1-ec),be=sqrt(1-l2),g=es/(1+be),su=am/rl*(S-an-ax*g),cu=am/rl*(C-ax+an*g),s2=2*su*cu,k2=1-2*su*su,p1=.5*J2/pl,p2=p1/pl;
+    const r=(rl*(1-1.5*p2*be*k41)+.5*p1*x1*k2)*RE,U=atan2(su,cu)-.25*p2*x7*s2,N=node+1.5*p2*c*s2,I=i+1.5*p2*c*si*k2,A=sin(U),B=cos(U);
+    return[r*(cos(N)*B-sin(N)*cos(I)*A),r*(sin(N)*B+cos(N)*cos(I)*A),r*sin(I)*A]}}
+// 地点 (地方|id,名前,代表地点,緯度,経度)
+const AREAS=`北海道|sapporo,北海道 道央,札幌市,43.0642,141.3469;hakodate,北海道 道南,函館市,41.7687,140.7288;asahikawa,北海道 道北,旭川市,43.7706,142.3650;kushiro,北海道 道東,釧路市,42.9849,144.3820
+東北|aomori,青森県,青森市,40.8244,140.7400;iwate,岩手県,盛岡市,39.7036,141.1527;miyagi,宮城県,仙台市,38.2688,140.8721;akita,秋田県,秋田市,39.7186,140.1024;yamagata,山形県,山形市,38.2404,140.3633;fukushima,福島県,福島市,37.7503,140.4676
+関東|ibaraki,茨城県,水戸市,36.3418,140.4468;tochigi,栃木県,宇都宮市,36.5657,139.8836;gunma,群馬県,前橋市,36.3911,139.0608;saitama,埼玉県,さいたま市,35.8569,139.6489;chiba,千葉県,千葉市,35.6046,140.1233;tokyo,東京都,新宿区,35.6895,139.6917;ogasawara,東京都 小笠原諸島,父島,27.0944,142.1919;kanagawa,神奈川県,横浜市,35.4478,139.6425
+中部|niigata,新潟県,新潟市,37.9022,139.0232;toyama,富山県,富山市,36.6953,137.2113;ishikawa,石川県,金沢市,36.5947,136.6256;fukui,福井県,福井市,36.0652,136.2216;yamanashi,山梨県,甲府市,35.6639,138.5684;nagano,長野県,長野市,36.6513,138.1810;gifu,岐阜県,岐阜市,35.3912,136.7223;shizuoka,静岡県,静岡市,34.9769,138.3831;aichi,愛知県,名古屋市,35.1802,136.9066
+近畿|mie,三重県,津市,34.7303,136.5086;shiga,滋賀県,大津市,35.0045,135.8686;kyoto,京都府,京都市,35.0214,135.7556;osaka,大阪府,大阪市,34.6863,135.5200;hyogo,兵庫県,神戸市,34.6913,135.1830;nara,奈良県,奈良市,34.6853,135.8328;wakayama,和歌山県,和歌山市,34.2260,135.1675
+中国|tottori,鳥取県,鳥取市,35.5036,134.2383;shimane,島根県,松江市,35.4723,133.0505;okayama,岡山県,岡山市,34.6618,133.9350;hiroshima,広島県,広島市,34.3966,132.4596;yamaguchi,山口県,山口市,34.1859,131.4714
+四国|tokushima,徳島県,徳島市,34.0658,134.5593;kagawa,香川県,高松市,34.3401,134.0434;ehime,愛媛県,松山市,33.8417,132.7661;kochi,高知県,高知市,33.5597,133.5311
+九州|fukuoka,福岡県,福岡市,33.6064,130.4183;saga,佐賀県,佐賀市,33.2494,130.2988;nagasaki,長崎県,長崎市,32.7448,129.8737;kumamoto,熊本県,熊本市,32.7898,130.7417;oita,大分県,大分市,33.2382,131.6126;miyazaki,宮崎県,宮崎市,31.9111,131.4239;kagoshima,鹿児島県,鹿児島市,31.5602,130.5581
+沖縄|naha,沖縄県 沖縄本島,那覇市,26.2124,127.6809;miyako,沖縄県 宮古島,宮古島市,24.8055,125.2811`.split('\n').map(l=>{const[g,s]=l.split('|');return{g,list:s.split(';').map(x=>{const[id,n,c,la,lo]=x.split(',');return{id,n,c,la:+la,lo:+lo}})}}),PL=AREAS.flatMap(a=>a.list);
+const f=1/298.257223563;let LA,LO,gx,gz;
+function setPlace(p){LA=p.la*R;LO=p.lo*R;const N=6378.137/sqrt(1-(2*f-f*f)*sin(LA)**2);gx=(N+.01)*cos(LA);gz=(N*(1-f)**2+.01)*sin(LA)}
+const sid=ms=>{const d=(ms-Date.UTC(2000,0,1,12))/DAY,T=d/36525;return((280.46061837+360.98564736629*d+.000387933*T*T)%360)*R+LO};
+function sun(ms){const d=(ms-Date.UTC(2000,0,1,12))/DAY,g=(357.529+.98560028*d)*R,l=(280.459+.98564736*d+1.915*sin(g)+.02*sin(2*g))*R,o=(23.439-3.6e-7*d)*R;return[cos(l),cos(o)*sin(l),sin(o)*sin(l)]}
+const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],AU=149597870;
+function look(v,th,rel){const a=rel?v[0]-gx*cos(th):v[0],b=rel?v[1]-gx*sin(th):v[1],z=rel?v[2]-gz:v[2],h=cos(th)*a+sin(th)*b,E=-sin(th)*a+cos(th)*b,u=cos(LA)*h+sin(LA)*z,N=-sin(LA)*h+cos(LA)*z,r=sqrt(E*E+N*N+u*u);return{alt:asin(u/r)/R,az:(atan2(E,N)/R+360)%360,r,v:[a,b,z]}}
+function lit(p,s){const x=dot(p,s);if(x>0)return true;const z=1/(1-f),q=[p[0],p[1],p[2]*z],w=[s[0],s[1],s[2]*z],m=sqrt(dot(w,w)),k=dot(q,w)/m;return sqrt(Math.max(0,dot(q,q)-k*k))>6378.137+x*0}
+const STD={iss:-1.6,css:.3};
+function state(pr,ms,key){const p=pr(ms),s=sun(ms),th=sid(ms),o=look(p,th,true);o.lit=lit(p,s);o.sun=look(s,th).alt;
+  const toObs=o.v.map(x=>-x/o.r),ph=acos(Math.max(-1,Math.min(1,dot(toObs,s))));o.mag=STD[key]-15+5*log10(o.r)-2.5*log10((sin(ph)+(Math.PI-ph)*cos(ph))+1e-9);return o}
+function passes(el,key,from,to){const pr=sgp4(el),ok=t=>{const th=sid(t);if(look(sun(t),th).alt>-6)return false;const p=pr(t);return look(p,th,true).alt>=10&&lit(p,sun(t))},out=[];
+  const edge=(a,b)=>{const A=ok(a);while(b-a>100){const m=(a+b)/2;ok(m)===A?a=m:b=m}return b};
+  let was=ok(from),st=from;
+  for(let t=from+2e4;t<=to;t+=2e4){const k=ok(t);if(k&&!was)st=edge(t-2e4,t);if(!k&&was){const en=edge(t-2e4,t),pts=[];let mx=null,mag=99;
+      const n=Math.max(8,Math.ceil((en-st)/5e3));for(let j=0;j<=n;j++){const T=st+(en-st)*j/n,o=state(pr,T,key);pts.push({t:T,alt:o.alt,az:o.az});if(!mx||o.alt>mx.alt)mx=pts.at(-1);mag=Math.min(mag,o.mag)}
+      if(en-st>2e4)out.push({key,st,en,pts,mx,mag,id:key+Math.round(st/6e5),far:(st-el.ep)/DAY>12})}was=k}
+  return out}
+/*END*/
+const $=i=>document.getElementById(i),NM={iss:'ISS',css:'天宮'},D16='北 北北東 北東 東北東 東 東南東 南東 南南東 南 南南西 南西 西南西 西 西北西 北西 北北西'.split(' ');
+const dir=a=>D16[Math.round(a/22.5)%16],J=t=>new Date(t+9*36e5),z2=n=>String(n).padStart(2,'0');
+const hm=t=>J(t).getUTCHours()+':'+z2(J(t).getUTCMinutes()),hms=t=>hm(t)+':'+z2(J(t).getUTCSeconds()),dk=t=>Math.floor((t+9*36e5)/DAY),md=t=>J(t).getUTCMonth()+1+'月'+J(t).getUTCDate()+'日('+'日月火水木金土'[J(t).getUTCDay()]+')';
+const rel=t=>['今日','明日','あさって'][dk(t)-dk(Date.now())]||'',mg=m=>(m<0?'−':'')+abs(m).toFixed(1)+'等';
+const rank=p=>p.mx.alt>=40&&p.mag<-1.5?2:p.mx.alt>=25?1:0,RK=['低め','見やすい','とても見やすい'];
+const store={get(k){try{return localStorage.getItem('itt-'+k)}catch{return null}},set(k,v){try{v===null?localStorage.removeItem('itt-'+k):localStorage.setItem('itt-'+k,v)}catch{}}};
+// 初めての人には場所を選んでもらう
+const saved=PL.find(p=>p.id===store.get('place'));let place=saved||PL.find(p=>p.id==='tokyo');setPlace(place);
+let el,all=[],sel=null,picked=false,F=store.get('f')||'all',H=store.get('h')==='1',calcDay=0;
+function load(){el={...parse(BASE)};const s=parse(store.get('tle')||'');for(const k in s)if(s[k].ep>el[k].ep)el[k]=s[k]}
+function calc(){const n=Date.now();calcDay=dk(n);all=['iss','css'].flatMap(k=>passes(el[k],k,n-12*6e4,n+21*DAY)).filter(p=>p.en>n).sort((a,b)=>a.st-b.st);
+  const old=['iss','css'].filter(k=>n-el[k].ep>14*DAY);$('warn').hidden=!old.length;$('warn').textContent=old.map(k=>NM[k]).join('と')+'の軌道データが2週間以上前のものです。時刻がずれている可能性があるので、ページ下の「軌道データを更新する」から更新してください。';
+  $('age').textContent='いまのデータ：ISSは'+md(el.iss.ep)+'、天宮は'+md(el.css.ep)+'のもの。'}
+const shown=()=>all.filter(p=>(F==='all'||p.key===F)&&(!H||rank(p)));
+function list(){const L=shown();let d=0,h='';for(const p of L){if(dk(p.st)!==d){d=dk(p.st);h+=`<h3>${md(p.st)} <small>${rel(p.st)}${p.far?'　時刻は目安':''}</small></h3>`}
+    h+=`<button class="p ${p.key} ${rank(p)===2?'top':''}" data-id="${p.id}" aria-current="${sel?.id===p.id}"><b>${NM[p.key]}</b><span><strong>${hm(p.st)}〜${hm(p.en)}</strong><small>${dir(p.pts[0].az)} → ${dir(p.pts.at(-1).az)}</small></span><em><i>${RK[rank(p)]}</i>高さ${Math.round(p.mx.alt)}°　${mg(p.mag)}</em></button>`}
+  $('list').innerHTML=h||'<p>この条件で見える回は、これから3週間ありません。絞り込みか場所を変えてみてください。</p>';
+  for(const b of document.querySelectorAll('[data-f]'))b.setAttribute('aria-pressed',b.dataset.f===F);$('hi').setAttribute('aria-pressed',H)}
+function choose(){const L=shown();if(!picked||!L.some(p=>p.id===sel?.id)){sel=L[0]||null;picked=false}}
+let stars=[],sd=7;const rnd=()=>(sd=sd*16807%2147483647)/2147483647;for(let i=0;i<90;i++)stars.push([rnd(),rnd()**1.3,rnd()]);
+function draw(){const v=$('sky'),W=v.clientWidth,Hh=v.clientHeight;if(!W)return;const hz=Hh-58,top=34,p=sel,am=p&&J(p.st).getUTCHours()<12,col=p?.key==='css'?'var(--css)':'var(--iss)';
+  let mid=180,P=[];if(p){let a=p.pts[0].az;P=p.pts.map(q=>{let z=q.az;while(z-a>180)z-=360;while(z-a<-180)z+=360;a=z;return{...q,az:z}});mid=(Math.min(...P.map(q=>q.az))+Math.max(...P.map(q=>q.az)))/2}
+  const X=a=>W/2+(a-mid)/240*W,Y=h=>hz-(hz-top)*h/90;
+  let s=`<defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#081d24"/><stop offset=".5" stop-color="#12495a"/><stop offset=".8" stop-color="${am?'#5f8f97':'#8c6a6c'}"/><stop offset="1" stop-color="${am?'#f2c3a5':'#f5835f'}"/></linearGradient></defs><rect width="${W}" height="${hz+8}" fill="url(#g)"/>`;
+  s+=stars.map(([x,y,r])=>`<circle cx="${x*W|0}" cy="${y*hz*.72|0}" r="${.5+r}" fill="#fff" opacity="${.25+r*.5}"/>`).join('');
+  for(const h of[30,60])s+=`<line x1="0" x2="${W}" y1="${Y(h)}" y2="${Y(h)}" stroke="#fff" opacity=".16" stroke-dasharray="2 6"/><text x="${W-8}" y="${Y(h)-5}" text-anchor="end" opacity=".75">高さ${h}°</text>`;
+  const hill=(b,k,o)=>{let q=`M0 ${Hh}`;for(let x=0;x<=W+8;x+=8){const t=x/W;q+=`L${x} ${(hz-b*(.45+.35*sin(t*7+o)+.2*sin(t*17+o*2))).toFixed(1)}`}return`<path d="${q}L${W+8} ${Hh}Z" fill="${k}"/>`};
+  s+=hill(24,'#1d4651',1)+hill(13,'#0e2e38',4)+`<rect y="${hz+6}" width="${W}" height="60" fill="#081d24"/>`;
+  for(let i=0,x=6;x<W;i++){const w=12+i*7%15,h=6+i*13%17;s+=`<rect x="${x}" y="${hz+8-h}" width="${w}" height="${h+2}" fill="#081d24"/>`;if(i%3)s+=`<rect x="${x+3}" y="${hz+11-h}" width="2.5" height="2.5" fill="#ffd9a8"/>`;x+=w+2+i*11%18}
+  for(let a=Math.ceil((mid-118)/45)*45;a<=mid+118;a+=45)if(X(a)>14&&X(a)<W-14)s+=`<text x="${X(a)}" y="${Hh-8}" text-anchor="middle" style="font-weight:700">${D16[((a/22.5)%16+16)%16]}</text>`;
+  if(p){const pt=P.map(q=>X(q.az).toFixed(1)+','+Y(q.alt).toFixed(1)).join(' ');s+=`<polyline points="${pt}" fill="none" stroke="${col}" stroke-width="10" opacity=".22" stroke-linecap="round" stroke-linejoin="round"/><polyline points="${pt}" fill="none" stroke="${col}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`;
+    const A=P[0],B=P.at(-1),M=P.find(q=>q.t===p.mx.t),near=(a,b)=>abs(a.t-b.t)<25e3;
+    const lab=(q,t,up)=>{const hw=t.length*6.4+4,x=Math.max(hw+6,Math.min(W-hw-6,X(q.az)));return`<circle cx="${X(q.az)}" cy="${Y(q.alt)}" r="5" fill="${col}"/><text x="${x}" y="${Y(q.alt)+(up?-12:23)}" text-anchor="middle" style="font-weight:700;paint-order:stroke;stroke:#081d24;stroke-width:4px">${t}</text>`};
+    const sA=hm(A.t)+(A.alt>10.5?' 影から出る':' 出現'),sB=hm(B.t)+(B.alt>10.5?' 影に入る':' 沈む');
+    s+=lab(A,sA,near(M,A))+lab(B,sB,near(M,B)&&!near(M,A));if(!near(M,A)&&!near(M,B))s+=lab(M,hm(M.t)+' 最高',true);
+    const n=Date.now();if(n>=p.st&&n<=p.en){const k=Math.min(P.length-1,Math.round((n-p.st)/(p.en-p.st)*(P.length-1)));s+=`<circle cx="${X(P[k].az)}" cy="${Y(P[k].alt)}" r="9" fill="#fff"/>`}}
+  v.innerHTML=s;
+  $('facts').innerHTML=p?[['見え始め',hms(p.st)],['最も高い',dir(p.mx.az)+' '+Math.round(p.mx.alt)+'°'],['見え終わり',hms(p.en)],['明るさ',mg(p.mag)]].map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join(''):''}
+function head(){const p=sel;if(!p){$('when').textContent='見える回がありません';$('sub').textContent='';return}
+  const n=Date.now();$('when').className=p.key;$('when').innerHTML=`<span>${NM[p.key]}</span> ${rel(p.st)||J(p.st).getUTCMonth()+1+'/'+J(p.st).getUTCDate()} ${hm(p.st)}`;
+  const m=Math.max(0,Math.floor((p.st-n)/1e3)),d=m/86400|0,h=m%86400/3600|0,mi=m%3600/60|0,left=d?`${d}日${h}時間`:h?`${h}時間${mi}分`:`${mi}分${m%60}秒`;
+  $('sub').textContent=n>=p.st&&n<=p.en?'いま見えています。白い丸の位置を見てください。':`あと${left}。${dir(p.pts[0].az)}の空から見え始めます。`}
+const all3=()=>{choose();list();head();draw()};
+const showPlace=()=>{$('pn').textContent=place.n+'（'+place.c+'）'};
+const openDlg=()=>{$('areas').innerHTML=AREAS.map(a=>`<h3>${a.g}</h3><div>${a.list.map(p=>`<button data-p="${p.id}" aria-pressed="${p===place}">${p.n}<small>${p.c}</small></button>`).join('')}</div>`).join('');$('dlg').showModal();document.body.style.overflow='hidden';const c=document.querySelector('#areas [aria-pressed=true]');if(store.get('place'))c.scrollIntoView({block:'center'});else $('dlg').scrollTop=0};
+$('pa').innerHTML=[50,84,294,328].flatMap(x=>[38,100].map(y=>`<rect x="${x}" y="${y}" width="22" height="50"/><path d="M${x+11} ${y}v50"/>`)).join('');
+$('about').onclick=()=>{$('info').showModal();$('info').scrollTop=0;document.body.style.overflow='hidden'};$('ix').onclick=()=>$('info').close();$('info').onclose=()=>document.body.style.overflow='';
+$('place').onclick=openDlg;$('dx').onclick=()=>$('dlg').close();$('dlg').onclose=()=>{document.body.style.overflow='';store.set('place',place.id)};
+$('areas').onclick=e=>{const b=e.target.closest('button');if(!b)return;place=PL.find(p=>p.id===b.dataset.p);setPlace(place);showPlace();picked=false;calc();all3();$('dlg').close();scrollTo(0,0)};
+load();calc();showPlace();all3();if(!saved)openDlg();
+$('bar').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.f){F=b.dataset.f;store.set('f',F)}else{H=!H;store.set('h',H?'1':'0')}all3()};
+$('list').onclick=e=>{const b=e.target.closest('.p');if(!b)return;sel=all.find(p=>p.id===b.dataset.id);picked=true;for(const x of document.querySelectorAll('.p'))x.setAttribute('aria-current',x===b);head();draw();scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})};
+const take=(n,k)=>{const m={...el};for(const x of k)m[x]=n[x];store.set('tle',m.iss.raw+'\n'+m.css.raw);el=m;calc();all3()};
+async function auto(force){const n=Date.now();if(!force&&(n-store.get('try')<6*36e5||['iss','css'].every(k=>n-el[k].ep<DAY)))return;if(force&&n-store.get('try')<6e4){$('auto').textContent='少し待ってからもう一度押してください。';return}
+  store.set('try',n);$('auto').textContent='新しい軌道データを確認しています。';let got=0,neu=[];
+  for(const[k,id]of[['iss',25544],['css',48274]]){for(const[u,f]of[['https://celestrak.org/NORAD/elements/gp.php?CATNR='+id+'&FORMAT=TLE',r=>r.text()],['https://tle.ivanstanojevic.me/api/tle/'+id,async r=>{const j=await r.json();return j.line1+'\n'+j.line2}]])try{const c=new AbortController(),t=setTimeout(()=>c.abort(),12e3),r=await fetch(u,{signal:c.signal});if(!r.ok){clearTimeout(t);continue}const p=parse(await f(r));clearTimeout(t);if(!p[k])continue;got++;if(p[k].ep>el[k].ep){take(p,[k]);neu.push(NM[k])}break}catch{}}
+  $('auto').textContent=got<2?'自動更新できませんでした。通信を確認するか、下の方法で更新してください。':neu.length?neu.join('と')+'を新しいデータに更新しました。':'すでに最新のデータです。'}
+$('now').onclick=()=>auto(true);auto();document.addEventListener('visibilitychange',()=>document.hidden||auto());
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+$('save').onclick=()=>{const n=parse($('tle').value),k=Object.keys(n);if(!k.length){$('msg').textContent='データを読み取れませんでした。「1」と「2」で始まる2行を、欠けないように貼ってください。';return}
+  const old=k.filter(x=>n[x].ep<el[x].ep);if(old.length===k.length){$('msg').textContent='いま使っているデータより古いため、更新しませんでした。';return}
+  const m={...el};for(const x of k)if(!old.includes(x))m[x]=n[x];store.set('tle',m.iss.raw+'\n'+m.css.raw);el=m;calc();picked=false;all3();$('tle').value='';$('msg').textContent=k.filter(x=>!old.includes(x)).map(x=>NM[x]).join('と')+'を更新しました。'};
+$('reset').onclick=()=>{store.set('tle',null);load();calc();picked=false;all3();$('msg').textContent='最初のデータに戻しました。'};
+const ro=new ResizeObserver(draw);ro.observe($('sky'));
+setInterval(()=>{const n=Date.now();if(dk(n)!==calcDay){calc();all3()}else if(all.some(p=>p.en<n)){all=all.filter(p=>p.en>=n);all3()}head();if(sel&&n>=sel.st&&n<=sel.en)draw()},1000);
+}</script>
+
+</body></html>
